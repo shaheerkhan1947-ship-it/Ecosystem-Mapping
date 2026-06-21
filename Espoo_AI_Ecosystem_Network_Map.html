@@ -1,0 +1,100 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Espoo AI Ecosystem — Interactive Network Map</title>
+<style>
+ html,body{margin:0;height:100%;font-family:Arial,Helvetica,sans-serif;background:#fff;color:#1C273A}
+ #wrap{position:fixed;inset:0;display:flex;flex-direction:column}
+ header{padding:14px 20px 6px}
+ h1{margin:0;font-size:20px;color:#012169}
+ p.sub{margin:3px 0 0;font-size:13px;color:#5C6673}
+ #legend{display:flex;gap:16px;flex-wrap:wrap;padding:6px 20px 8px;font-size:12px;color:#1C273A}
+ #legend span{display:inline-flex;align-items:center;gap:6px}
+ #legend i{width:12px;height:12px;border-radius:50%;display:inline-block}
+ #hint{font-size:11px;color:#8E98A6;margin-left:auto}
+ svg{flex:1;width:100%;display:block;cursor:grab}
+ .link{stroke:#C4CAD8;stroke-width:1}
+ .node{cursor:pointer}
+ .label{font-size:10px;fill:#012169;pointer-events:none}
+ .label.hub{font-size:12px;font-weight:bold}
+ .dim{opacity:.12}
+</style></head><body><div id="wrap">
+<header><h1>Espoo AI Ecosystem — interactive network</h1>
+<p class="sub">Drag any node · hover to highlight its connections · scroll to zoom · node size = number of links</p></header>
+<div id="legend">
+ <span><i style="background:#9D85E5"></i>Government</span>
+ <span><i style="background:#0050BB"></i>Academia</span>
+ <span><i style="background:#FF4F57"></i>Industry</span>
+ <span><i style="background:#8E98A6"></i>Civil society</span>
+ <span><i style="background:#8AC987"></i>Environment</span>
+ <span id="hint">Companion to the Espoo AI ecosystem report · key actors (sample)</span>
+</div>
+<svg id="svg"></svg></div>
+<script>
+const NODES=[{"id": "City of Espoo", "strand": "#9D85E5", "hub": 1, "deg": 15}, {"id": "Enter Espoo", "strand": "#9D85E5", "hub": 0, "deg": 2}, {"id": "Business Finland", "strand": "#9D85E5", "hub": 1, "deg": 6}, {"id": "FAIR EDIH", "strand": "#9D85E5", "hub": 1, "deg": 8}, {"id": "EU / EIC", "strand": "#9D85E5", "hub": 0, "deg": 4}, {"id": "Sitra", "strand": "#9D85E5", "hub": 0, "deg": 1}, {"id": "HEVi", "strand": "#9D85E5", "hub": 0, "deg": 1}, {"id": "NATO DIANA", "strand": "#9D85E5", "hub": 0, "deg": 3}, {"id": "AIStart", "strand": "#9D85E5", "hub": 0, "deg": 4}, {"id": "Espoo Mobility Lab", "strand": "#9D85E5", "hub": 0, "deg": 3}, {"id": "Kera District", "strand": "#9D85E5", "hub": 0, "deg": 5}, {"id": "DigiAgenda", "strand": "#9D85E5", "hub": 0, "deg": 2}, {"id": "KIRAHub", "strand": "#9D85E5", "hub": 0, "deg": 2}, {"id": "CSC / LUMI", "strand": "#9D85E5", "hub": 1, "deg": 5}, {"id": "Kvanttinova", "strand": "#9D85E5", "hub": 0, "deg": 7}, {"id": "FiQCI", "strand": "#9D85E5", "hub": 0, "deg": 2}, {"id": "Aalto University", "strand": "#0050BB", "hub": 1, "deg": 15}, {"id": "VTT", "strand": "#0050BB", "hub": 1, "deg": 9}, {"id": "FCAI", "strand": "#0050BB", "hub": 0, "deg": 2}, {"id": "ELLIS Institute", "strand": "#0050BB", "hub": 0, "deg": 1}, {"id": "OtaNano", "strand": "#0050BB", "hub": 0, "deg": 2}, {"id": "Aalto Startup Center", "strand": "#0050BB", "hub": 0, "deg": 3}, {"id": "A Grid", "strand": "#0050BB", "hub": 0, "deg": 4}, {"id": "Laurea UAS", "strand": "#0050BB", "hub": 0, "deg": 1}, {"id": "Metropolia UAS", "strand": "#0050BB", "hub": 0, "deg": 1}, {"id": "Nokia", "strand": "#FF4F57", "hub": 1, "deg": 4}, {"id": "IQM", "strand": "#FF4F57", "hub": 0, "deg": 5}, {"id": "SemiQon", "strand": "#FF4F57", "hub": 0, "deg": 4}, {"id": "Qmill", "strand": "#FF4F57", "hub": 0, "deg": 2}, {"id": "QuantrolOx", "strand": "#FF4F57", "hub": 0, "deg": 1}, {"id": "ICEYE", "strand": "#FF4F57", "hub": 0, "deg": 2}, {"id": "Kuva Space", "strand": "#FF4F57", "hub": 0, "deg": 3}, {"id": "GIM Robotics", "strand": "#FF4F57", "hub": 0, "deg": 2}, {"id": "Sensible 4", "strand": "#FF4F57", "hub": 0, "deg": 1}, {"id": "Surgify", "strand": "#FF4F57", "hub": 0, "deg": 3}, {"id": "Gosta Labs", "strand": "#FF4F57", "hub": 0, "deg": 1}, {"id": "CollectiveCrunch", "strand": "#FF4F57", "hub": 0, "deg": 1}, {"id": "Steady Energy", "strand": "#FF4F57", "hub": 0, "deg": 1}, {"id": "Saidot", "strand": "#FF4F57", "hub": 0, "deg": 1}, {"id": "Spectacular AI", "strand": "#FF4F57", "hub": 0, "deg": 1}, {"id": "Agate Sensors", "strand": "#FF4F57", "hub": 0, "deg": 1}, {"id": "Confidentialmind", "strand": "#FF4F57", "hub": 0, "deg": 2}, {"id": "Defence Tech Hub", "strand": "#FF4F57", "hub": 0, "deg": 5}, {"id": "LuxTurrim5G", "strand": "#FF4F57", "hub": 0, "deg": 4}, {"id": "Microsoft data centre", "strand": "#FF4F57", "hub": 0, "deg": 2}, {"id": "Voima Ventures", "strand": "#FF4F57", "hub": 0, "deg": 5}, {"id": "Maki Ventures", "strand": "#FF4F57", "hub": 0, "deg": 2}, {"id": "Innovestor", "strand": "#FF4F57", "hub": 0, "deg": 2}, {"id": "FiBAN", "strand": "#FF4F57", "hub": 0, "deg": 1}, {"id": "Espoo residents", "strand": "#8E98A6", "hub": 0, "deg": 2}, {"id": "Aaltoes", "strand": "#8E98A6", "hub": 0, "deg": 2}, {"id": "Finnish AI Association", "strand": "#8E98A6", "hub": 0, "deg": 2}, {"id": "Carbon-neutral 2030", "strand": "#8AC987", "hub": 0, "deg": 5}, {"id": "Nature-wise 2035", "strand": "#8AC987", "hub": 0, "deg": 3}, {"id": "RAKKE", "strand": "#8AC987", "hub": 0, "deg": 3}, {"id": "Luontoviisaat kunnat", "strand": "#8AC987", "hub": 0, "deg": 1}], LINKS=[{"s": "City of Espoo", "t": "Enter Espoo"}, {"s": "City of Espoo", "t": "FAIR EDIH"}, {"s": "City of Espoo", "t": "Espoo Mobility Lab"}, {"s": "City of Espoo", "t": "Kera District"}, {"s": "City of Espoo", "t": "DigiAgenda"}, {"s": "City of Espoo", "t": "KIRAHub"}, {"s": "City of Espoo", "t": "HEVi"}, {"s": "City of Espoo", "t": "Carbon-neutral 2030"}, {"s": "City of Espoo", "t": "Nature-wise 2035"}, {"s": "City of Espoo", "t": "AIStart"}, {"s": "City of Espoo", "t": "Sitra"}, {"s": "City of Espoo", "t": "Aaltoes"}, {"s": "City of Espoo", "t": "Espoo residents"}, {"s": "City of Espoo", "t": "Microsoft data centre"}, {"s": "City of Espoo", "t": "Nokia"}, {"s": "Aalto University", "t": "OtaNano"}, {"s": "Aalto University", "t": "Aalto Startup Center"}, {"s": "Aalto University", "t": "A Grid"}, {"s": "Aalto University", "t": "FCAI"}, {"s": "Aalto University", "t": "ELLIS Institute"}, {"s": "Aalto University", "t": "Kvanttinova"}, {"s": "Aalto University", "t": "IQM"}, {"s": "Aalto University", "t": "Kuva Space"}, {"s": "Aalto University", "t": "Spectacular AI"}, {"s": "Aalto University", "t": "Aaltoes"}, {"s": "Aalto University", "t": "NATO DIANA"}, {"s": "Aalto University", "t": "Surgify"}, {"s": "Aalto University", "t": "GIM Robotics"}, {"s": "VTT", "t": "SemiQon"}, {"s": "VTT", "t": "NATO DIANA"}, {"s": "VTT", "t": "LuxTurrim5G"}, {"s": "VTT", "t": "FiQCI"}, {"s": "VTT", "t": "Kvanttinova"}, {"s": "VTT", "t": "Defence Tech Hub"}, {"s": "VTT", "t": "OtaNano"}, {"s": "Business Finland", "t": "AIStart"}, {"s": "Business Finland", "t": "RAKKE"}, {"s": "Business Finland", "t": "Kvanttinova"}, {"s": "Business Finland", "t": "LuxTurrim5G"}, {"s": "Business Finland", "t": "IQM"}, {"s": "Business Finland", "t": "ICEYE"}, {"s": "FAIR EDIH", "t": "AIStart"}, {"s": "FAIR EDIH", "t": "KIRAHub"}, {"s": "FAIR EDIH", "t": "A Grid"}, {"s": "FAIR EDIH", "t": "Confidentialmind"}, {"s": "FAIR EDIH", "t": "Saidot"}, {"s": "FAIR EDIH", "t": "Laurea UAS"}, {"s": "CSC / LUMI", "t": "FiQCI"}, {"s": "CSC / LUMI", "t": "Kvanttinova"}, {"s": "CSC / LUMI", "t": "Aalto University"}, {"s": "CSC / LUMI", "t": "VTT"}, {"s": "CSC / LUMI", "t": "Microsoft data centre"}, {"s": "EU / EIC", "t": "SemiQon"}, {"s": "EU / EIC", "t": "Surgify"}, {"s": "EU / EIC", "t": "Kera District"}, {"s": "EU / EIC", "t": "FAIR EDIH"}, {"s": "Voima Ventures", "t": "Gosta Labs"}, {"s": "Voima Ventures", "t": "Kuva Space"}, {"s": "Voima Ventures", "t": "SemiQon"}, {"s": "Voima Ventures", "t": "Agate Sensors"}, {"s": "Voima Ventures", "t": "QuantrolOx"}, {"s": "Maki Ventures", "t": "IQM"}, {"s": "Maki Ventures", "t": "Qmill"}, {"s": "Innovestor", "t": "Confidentialmind"}, {"s": "Innovestor", "t": "Surgify"}, {"s": "FiBAN", "t": "Aalto Startup Center"}, {"s": "Defence Tech Hub", "t": "NATO DIANA"}, {"s": "Defence Tech Hub", "t": "ICEYE"}, {"s": "Defence Tech Hub", "t": "IQM"}, {"s": "Defence Tech Hub", "t": "Kuva Space"}, {"s": "Kvanttinova", "t": "IQM"}, {"s": "Kvanttinova", "t": "SemiQon"}, {"s": "Kvanttinova", "t": "Qmill"}, {"s": "Kera District", "t": "LuxTurrim5G"}, {"s": "Kera District", "t": "Nokia"}, {"s": "Kera District", "t": "Carbon-neutral 2030"}, {"s": "Nokia", "t": "LuxTurrim5G"}, {"s": "Nokia", "t": "VTT"}, {"s": "Carbon-neutral 2030", "t": "RAKKE"}, {"s": "Carbon-neutral 2030", "t": "CollectiveCrunch"}, {"s": "Carbon-neutral 2030", "t": "Steady Energy"}, {"s": "Nature-wise 2035", "t": "Luontoviisaat kunnat"}, {"s": "Nature-wise 2035", "t": "RAKKE"}, {"s": "Nature-wise 2035", "t": "City of Espoo"}, {"s": "DigiAgenda", "t": "Espoo residents"}, {"s": "Finnish AI Association", "t": "FCAI"}, {"s": "Finnish AI Association", "t": "Aalto University"}, {"s": "Metropolia UAS", "t": "AIStart"}, {"s": "A Grid", "t": "Aalto Startup Center"}, {"s": "Qmill", "t": "Kvanttinova"}, {"s": "Enter Espoo", "t": "A Grid"}, {"s": "Espoo Mobility Lab", "t": "Sensible 4"}, {"s": "Espoo Mobility Lab", "t": "GIM Robotics"}];
+const svg=document.getElementById('svg');
+let W=svg.clientWidth||1200,H=svg.clientHeight||700;
+const NS='http://www.w3.org/2000/svg';
+const byId={}; NODES.forEach(n=>{n.x=W/2+(Math.random()-.5)*W*0.6;n.y=H/2+(Math.random()-.5)*H*0.6;n.vx=0;n.vy=0;byId[n.id]=n;});
+const links=LINKS.map(l=>({s:byId[l.s],t:byId[l.t]})).filter(l=>l.s&&l.t);
+const nbr={}; NODES.forEach(n=>nbr[n.id]=new Set());
+links.forEach(l=>{nbr[l.s.id].add(l.t.id);nbr[l.t.id].add(l.s.id);});
+const deg={}; NODES.forEach(n=>deg[n.id]=nbr[n.id].size);
+// view group for zoom/pan
+const root=document.createElementNS(NS,'g'); svg.appendChild(root);
+const gL=document.createElementNS(NS,'g'); const gN=document.createElementNS(NS,'g'); const gT=document.createElementNS(NS,'g');
+root.appendChild(gL);root.appendChild(gN);root.appendChild(gT);
+let tx=0,ty=0,scale=1;
+function applyT(){root.setAttribute('transform',`translate(${tx},${ty}) scale(${scale})`);}
+const lineEls=links.map(l=>{const e=document.createElementNS(NS,'line');e.setAttribute('class','link');gL.appendChild(e);return e;});
+const nodeEls=NODES.map(n=>{const c=document.createElementNS(NS,'circle');
+ c.setAttribute('r',7+deg[n.id]*1.6);c.setAttribute('fill',n.strand);
+ c.setAttribute('stroke',n.hub?'#012169':'#ffffff');c.setAttribute('stroke-width',n.hub?2.5:1);
+ c.setAttribute('class','node');gN.appendChild(c);
+ c.addEventListener('mouseenter',()=>highlight(n));c.addEventListener('mouseleave',clearHi);
+ c.addEventListener('mousedown',ev=>startDrag(ev,n));return c;});
+const textEls=NODES.map(n=>{const t=document.createElementNS(NS,'text');
+ t.setAttribute('class','label'+(n.hub?' hub':''));t.textContent=n.id;
+ t.style.display=n.hub?'block':'none';gT.appendChild(t);return t;});
+function highlight(n){const keep=new Set([n.id,...nbr[n.id]]);
+ NODES.forEach((m,i)=>{const on=keep.has(m.id);nodeEls[i].classList.toggle('dim',!on);
+   textEls[i].style.display=on?'block':'none';textEls[i].classList.toggle('dim',!on);});
+ links.forEach((l,i)=>lineEls[i].classList.toggle('dim',!(l.s.id===n.id||l.t.id===n.id)));}
+function clearHi(){NODES.forEach((m,i)=>{nodeEls[i].classList.remove('dim');textEls[i].classList.remove('dim');
+   textEls[i].style.display=m.hub?'block':'none';});links.forEach((l,i)=>lineEls[i].classList.remove('dim'));}
+// physics
+let alpha=1;
+function tick(){
+ if(alpha>0.005)alpha*=0.992;
+ for(let i=0;i<NODES.length;i++){const a=NODES[i];
+  for(let j=i+1;j<NODES.length;j++){const b=NODES[j];let dx=a.x-b.x,dy=a.y-b.y,d2=dx*dx+dy*dy+0.01;
+   let f=9000/d2;let d=Math.sqrt(d2);let fx=f*dx/d,fy=f*dy/d;a.vx+=fx;a.vy+=fy;b.vx-=fx;b.vy-=fy;}}
+ links.forEach(l=>{let dx=l.t.x-l.s.x,dy=l.t.y-l.s.y,d=Math.sqrt(dx*dx+dy*dy)||0.01;let f=(d-95)*0.02;
+   let fx=f*dx/d,fy=f*dy/d;l.s.vx+=fx;l.s.vy+=fy;l.t.vx-=fx;l.t.vy-=fy;});
+ NODES.forEach(n=>{n.vx+=(W/2-n.x)*0.004;n.vy+=(H/2-n.y)*0.004;
+   if(n.fx==null){n.vx*=0.86;n.vy*=0.86;n.x+=Math.max(-15,Math.min(15,n.vx*alpha));n.y+=Math.max(-15,Math.min(15,n.vy*alpha));}
+   else{n.x=n.fx;n.y=n.fy;n.vx=0;n.vy=0;}});
+ render();requestAnimationFrame(tick);
+}
+function render(){
+ links.forEach((l,i)=>{lineEls[i].setAttribute('x1',l.s.x);lineEls[i].setAttribute('y1',l.s.y);
+   lineEls[i].setAttribute('x2',l.t.x);lineEls[i].setAttribute('y2',l.t.y);});
+ NODES.forEach((n,i)=>{nodeEls[i].setAttribute('cx',n.x);nodeEls[i].setAttribute('cy',n.y);
+   textEls[i].setAttribute('x',n.x);textEls[i].setAttribute('y',n.y-(10+deg[n.id]*1.6));textEls[i].setAttribute('text-anchor','middle');});
+}
+// drag node
+let drag=null;
+function startDrag(ev,n){ev.stopPropagation();drag=n;n.fx=n.x;n.fy=n.y;alpha=Math.max(alpha,0.4);svg.style.cursor='grabbing';}
+// pan
+let pan=null;
+svg.addEventListener('mousedown',ev=>{pan={x:ev.clientX,y:ev.clientY,tx,ty};});
+window.addEventListener('mousemove',ev=>{
+ if(drag){const pt=toLocal(ev);drag.fx=pt.x;drag.fy=pt.y;}
+ else if(pan){tx=pan.tx+(ev.clientX-pan.x);ty=pan.ty+(ev.clientY-pan.y);applyT();}});
+window.addEventListener('mouseup',()=>{if(drag){drag.fx=null;drag.fy=null;drag=null;svg.style.cursor='grab';}pan=null;});
+function toLocal(ev){const r=svg.getBoundingClientRect();return{x:(ev.clientX-r.left-tx)/scale,y:(ev.clientY-r.top-ty)/scale};}
+svg.addEventListener('wheel',ev=>{ev.preventDefault();const r=svg.getBoundingClientRect();const mx=ev.clientX-r.left,my=ev.clientY-r.top;
+ const f=ev.deltaY<0?1.1:0.9;const ns=Math.max(0.3,Math.min(3,scale*f));
+ tx=mx-(mx-tx)*(ns/scale);ty=my-(my-ty)*(ns/scale);scale=ns;applyT();},{passive:false});
+window.addEventListener('resize',()=>{W=svg.clientWidth;H=svg.clientHeight;});
+tick();
+</script></body></html>
